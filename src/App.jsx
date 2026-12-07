@@ -1,5 +1,6 @@
 import { useState } from "react";
 import Navbar from "./Navbar";
+import MenuModal from "./MenuModal";
 import StallCard from "./StallCard";
 import { stallsData, seventhFloorStalls } from "./stallsData";
 
@@ -45,7 +46,7 @@ export default function App() {
                 onClick={() => setSelectedCategory(cat.id)}
                 className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
                   selectedCategory === cat.id
-                    ? "bg-[#1B1D4D] text-white"
+                    ? "bg-[#004AAD] text-[#DEAC3F]"
                     : "bg-white text-gray-700 border border-gray-200 hover:bg-gray-100"
                 }`}
               >
@@ -65,13 +66,13 @@ export default function App() {
           ))}
         </div>
 
-        {selectedStall && (
-          <div className="mt-6 p-4 rounded-xl bg-white border border-gray-200 text-xs">
-            Selected stall: <strong>{selectedStall.name}</strong> (MenuModal
-            next!)
-          </div>
-        )}
       </main>
+      {selectedStall && (
+        <MenuModal
+          stall={selectedStall}
+          onClose={() => setSelectedStall(null)}
+        />
+      )}
     </div>
   );
 }
