@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 
 const statusStyles = {
   FAST: "bg-emerald-50 text-emerald-700",
@@ -6,8 +6,14 @@ const statusStyles = {
   BUSY: "bg-rose-50 text-rose-700",
 };
 
-export default function MenuModal({ stall, onClose, cart, onQuantityChange }) {
-  const [showCart, setShowCart] = useState(false);
+export default function MenuModal({
+  stall,
+  onClose,
+  cart,
+  onQuantityChange,
+  cartNotice,
+  onViewCart,
+}) {
   const menuItems = stall.menu ?? [];
 
   useEffect(() => {
@@ -101,38 +107,15 @@ export default function MenuModal({ stall, onClose, cart, onQuantityChange }) {
         </header>
 
         <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-6 pt-4">
-          {showCart ? (
-            <div className="space-y-3">
-              <div className="mb-4 flex items-center justify-between">
-                <h3 className="text-lg font-extrabold text-black">Your Cart</h3>
-                <span className="text-sm font-semibold text-gray-600">
-                  {cartItemCount} {cartItemCount === 1 ? "item" : "items"}
-                </span>
-              </div>
-              {cartItems.map(({ item, quantity, stallName }) => {
-
-                return (
-                  <article
-                    key={item.id}
-                    className="flex items-center justify-between gap-3 rounded-xl bg-white p-4 shadow-sm"
-                  >
-                    <div className="min-w-0">
-                      <h4 className="truncate font-bold text-black">
-                        {item.name}
-                      </h4>
-                      <p className="mt-1 text-xs text-gray-500">{stallName}</p>
-                      <p className="mt-1 text-sm text-gray-600">
-                        {quantity} × ₱{item.price.toFixed(2)}
-                      </p>
-                    </div>
-                    <span className="shrink-0 font-extrabold text-[#004AAD]">
-                      ₱{(quantity * item.price).toFixed(2)}
-                    </span>
-                  </article>
-                );
-              })}
-            </div>
-          ) : menuItems.length === 0 ? (
+          {cartNotice && (
+            <p
+              role="alert"
+              className="mb-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900"
+            >
+              {cartNotice}
+            </p>
+          )}
+          {menuItems.length === 0 ? (
             <p className="py-6 text-sm text-gray-600">
               No menu items available.
             </p>
@@ -184,7 +167,7 @@ export default function MenuModal({ stall, onClose, cart, onQuantityChange }) {
                         ) : quantity === 0 ? (
                           <button
                             type="button"
-                            onClick={() => onQuantityChange(item, 1, stall.name)}
+                            onClick={() => onQuantityChange(item, 1, stall)}
                             className="shrink-0 rounded-full bg-[#FFBD00] px-5 py-2 text-sm font-extrabold text-[#004AAD] transition hover:bg-[#F3AE00]"
                           >
                             Add
@@ -194,7 +177,7 @@ export default function MenuModal({ stall, onClose, cart, onQuantityChange }) {
                             <button
                               type="button"
                               onClick={() =>
-                                onQuantityChange(item, -1, stall.name)
+                                onQuantityChange(item, -1, stall)
                               }
                               aria-label={`Remove one ${item.name}`}
                               className="flex h-7 w-7 items-center justify-center rounded-full bg-[#1E4F99] text-xl font-bold text-white transition hover:bg-[#173F7B]"
@@ -211,7 +194,7 @@ export default function MenuModal({ stall, onClose, cart, onQuantityChange }) {
                               type="button"
                               disabled={quantity >= item.stock}
                               onClick={() =>
-                                onQuantityChange(item, 1, stall.name)
+                                onQuantityChange(item, 1, stall)
                               }
                               aria-label={`Add one ${item.name}`}
                               className="flex h-7 w-7 items-center justify-center rounded-full bg-[#1E4F99] text-xl font-bold text-white transition hover:bg-[#173F7B] disabled:cursor-not-allowed disabled:opacity-40"
@@ -221,6 +204,14 @@ export default function MenuModal({ stall, onClose, cart, onQuantityChange }) {
                           </div>
                         )}
                       </div>
+                      {quantity >= item.stock && !isSoldOut && (
+                        <p
+                          role="status"
+                          className="pt-1 text-[11px] font-semibold text-amber-700"
+                        >
+                          Maximum available quantity reached.
+                        </p>
+                      )}
                     </div>
                   </article>
                 );
@@ -244,10 +235,10 @@ export default function MenuModal({ stall, onClose, cart, onQuantityChange }) {
             </div>
             <button
               type="button"
-              onClick={() => setShowCart((current) => !current)}
+              onClick={onViewCart}
               className="shrink-0 rounded-xl bg-[#FFBD00] px-4 py-3 text-sm font-extrabold text-[#004AAD] transition hover:bg-[#F3AE00] sm:px-5 sm:text-base"
             >
-              {showCart ? "Back to Menu" : "View Cart"}
+              View Cart
             </button>
           </div>
         )}

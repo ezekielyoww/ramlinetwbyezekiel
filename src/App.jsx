@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Navbar from "./Navbar";
 import MenuModal from "./MenuModal";
 import CartModal from "./CartModal";
+import OrderConfirmation from "./OrderConfirmation";
 import StallCard from "./StallCard";
 import { stallsData, seventhFloorStalls } from "./stallsData";
 
@@ -13,7 +14,28 @@ export default function App() {
   const [selectedStall, setSelectedStall] = useState(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [cart, setCart] = useState({});
+  const [cartNotice, setCartNotice] = useState("");
   const [isCartOpen, setIsCartOpen] = useState(false);
+  const [isOrderTrackingOpen, setIsOrderTrackingOpen] = useState(false);
+  const [currentOrder, setCurrentOrder] = useState(null);
+  const [nextOrderNumber, setNextOrderNumber] = useState(67);
+
+  useEffect(() => {
+    if (!isOrderTrackingOpen) return undefined;
+
+    const previousOverflow = document.body.style.overflow;
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") setIsOrderTrackingOpen(false);
+    };
+
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isOrderTrackingOpen]);
 
   const cartItems = Object.values(cart);
   const cartItemCount = cartItems.reduce(
@@ -21,7 +43,31 @@ export default function App() {
     0
   );
 
-  const changeCartQuantity = (item, amount, stallName) => {
+  const changeCartQuantity = (item, amount, stall) => {
+    if (
+      amount > 0 &&
+      currentOrder?.status !== "completed" &&
+      currentOrder &&
+      currentOrder.stallId !== stall.id
+    ) {
+      setCartNotice(
+        `Your order from ${currentOrder.stallName} is still active. Pick it up before ordering from another stall.`
+      );
+      return;
+    }
+
+    const cartStall = Object.values(cart).find(
+      (entry) => entry.quantity > 0
+    );
+
+    if (amount > 0 && cartStall && cartStall.stallId !== stall.id) {
+      setCartNotice(
+        `Your cart already has items from ${cartStall.stallName}. Remove them in View Cart before adding items from ${stall.name}.`
+      );
+      return;
+    }
+
+    setCartNotice("");
     setCart((current) => {
       const currentQuantity = current[item.id]?.quantity ?? 0;
       const nextQuantity = Math.min(
@@ -37,9 +83,37 @@ export default function App() {
 
       return {
         ...current,
-        [item.id]: { item, quantity: nextQuantity, stallName },
+        [item.id]: {
+          item,
+          quantity: nextQuantity,
+          stallId: stall.id,
+          stallName: stall.name,
+          floorName:
+            activeFloor === "ground"
+              ? "Ground Floor Cafeteria"
+              : "7th Floor Cafeteria",
+        },
       };
     });
+  };
+
+  const handleOrderPlaced = (order) => {
+    setCart({});
+    setCurrentOrder(order);
+    setNextOrderNumber((current) => current + 1);
+  };
+
+  const handleOrderPickedUp = () => {
+    setCurrentOrder((order) =>
+      order
+        ? { ...order, status: "completed", paymentStatus: "paid" }
+        : order
+    );
+  };
+
+  const openStall = (stall) => {
+    setCartNotice("");
+    setSelectedStall(stall);
   };
 
   const currentStalls =
@@ -62,10 +136,10 @@ export default function App() {
   });
 
   return (
-    <div className="min-h-screen bg-[#EDEDED] text-[#111111]">
+    <div className="flex min-h-screen flex-col bg-[#EDEDED] text-[#111111]">
       <Navbar activeFloor={activeFloor} onSelectFloor={setActiveFloor} />
 
-      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8">
         <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
           <div>
             <h1 className="text-xl font-bold text-black">
@@ -145,14 +219,30 @@ export default function App() {
               </button>
             </div>
           </form>
-          {cartItemCount > 0 && !isCartOpen && (
-            <button
-              type="button"
-              onClick={() => setIsCartOpen(true)}
-              className="ml-0 flex h-[46px] shrink-0 cursor-pointer items-center justify-center rounded-xl bg-[#DEAC3F] px-5 text-sm font-bold text-[#004AAD] shadow-xs hover:bg-[#F3AE00]"
-            >
-              View Cart
-            </button>
+          {(cartItemCount > 0 ||
+            (currentOrder && currentOrder.status !== "completed")) &&
+            !isCartOpen &&
+            !isOrderTrackingOpen && (
+              <div className="flex shrink-0 items-center gap-2">
+                {cartItemCount > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setIsCartOpen(true)}
+                    className="flex h-[46px] cursor-pointer items-center justify-center rounded-xl bg-[#DEAC3F] px-5 text-sm font-bold text-[#004AAD] shadow-xs hover:bg-[#F3AE00]"
+                  >
+                    View Cart
+                  </button>
+                )}
+                {currentOrder && currentOrder.status !== "completed" && (
+                  <button
+                    type="button"
+                    onClick={() => setIsOrderTrackingOpen(true)}
+                    className="flex h-[46px] cursor-pointer items-center justify-center rounded-xl bg-[#1E4F99] px-5 text-sm font-bold text-white shadow-xs hover:bg-[#173F7B]"
+                  >
+                    Track Order
+                  </button>
+                )}
+              </div>
           )}
         </div>
 
@@ -166,18 +256,35 @@ export default function App() {
               <StallCard
                 key={stall.id}
                 stall={stall}
-                onSelectStall={setSelectedStall}
+                onSelectStall={openStall}
               />
             ))}
           </div>
         )}
       </main>
+      <footer className="border-t border-gray-200 bg-white">
+        <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8">
+          <img
+            src="/images/RAMLINElogo.png"
+            alt="RAMLine"
+            className="h-8 w-auto"
+          />
+          <p className="text-right text-xs text-gray-500">
+            RAMLINE by Francisco Ezekiel Ello
+          </p>
+        </div>
+      </footer>
       {selectedStall && (
         <MenuModal
           stall={selectedStall}
           onClose={() => setSelectedStall(null)}
           cart={cart}
           onQuantityChange={changeCartQuantity}
+          cartNotice={cartNotice}
+          onViewCart={() => {
+            setSelectedStall(null);
+            setIsCartOpen(true);
+          }}
         />
       )}
       {isCartOpen && (
@@ -185,7 +292,29 @@ export default function App() {
           cartItems={cartItems}
           onClose={() => setIsCartOpen(false)}
           onQuantityChange={changeCartQuantity}
+          onOrderPlaced={handleOrderPlaced}
+          orderNumber={nextOrderNumber}
         />
+      )}
+      {isOrderTrackingOpen && currentOrder && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-1 sm:p-6"
+          onClick={() => setIsOrderTrackingOpen(false)}
+        >
+          <section
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="order-confirmation-title"
+            className="flex h-[calc(100dvh-8px)] w-full max-w-[420px] flex-col overflow-hidden rounded-2xl border border-[#DCE5F2] bg-[#EDF2FA] shadow-2xl sm:h-[90vh]"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <OrderConfirmation
+              order={currentOrder}
+              onClose={() => setIsOrderTrackingOpen(false)}
+              onMarkPickedUp={handleOrderPickedUp}
+            />
+          </section>
+        </div>
       )}
     </div>
   );
