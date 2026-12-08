@@ -40,10 +40,11 @@ export default function StallCard({ stall, onSelectStall }) {
             </span>
           ) : (
             <span
-              className={`px-2.5 py-1 rounded-full text-xs font-bold border ${getStatusBadgeStyle(
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border ${getStatusBadgeStyle(
                 stall.status
               )}`}
             >
+              <span className="h-2 w-2 rounded-full bg-current" />
               {stall.status}
             </span>
           )}
@@ -76,7 +77,7 @@ export default function StallCard({ stall, onSelectStall }) {
         className={`mt-5 w-full py-2.5 px-4 rounded-xl text-sm font-semibold transition ${
           stall.closed
             ? "bg-gray-200 text-gray-500 cursor-not-allowed"
-            : "bg-[#1B1D4D] text-white hover:bg-[#121438] cursor-pointer"
+            : "bg-[#004AAD] text-[#DEAC3F] hover:bg-[#121438] cursor-pointer"
         }`}
       >
         {stall.closed ? "Currently Closed" : "View Menu"}

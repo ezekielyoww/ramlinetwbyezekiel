@@ -7,9 +7,10 @@ export const stallsData = [
     status: "BUSY",
     waitTime: "10-15m wait",
     popular: "Popular items: Bacsilog, Chicksilog, Sisig Rice",
-    soldOutText: "1 Item Sold Out",
+    soldOutText: "2 Items Sold Out",
     closed: false,
     hours: "7:00 AM – 6:00 PM",
+    closingTime: "6 PM",
     menu: [
       {
         id: "lk-1",
@@ -19,6 +20,7 @@ export const stallsData = [
         price: 95,
         image: "/images/bacsilog.jpg",
         soldOut: false,
+        stock: 10,
       },
       {
         id: "lk-2",
@@ -27,7 +29,8 @@ export const stallsData = [
         description: "Golden fried chicken with garlic rice and egg.",
         price: 100,
         image: "/images/chicksilog.jpg",
-        soldOut: false,
+        soldOut: true,
+        stock: 0,
       },
       {
         id: "lk-3",
@@ -37,6 +40,7 @@ export const stallsData = [
         price: 110,
         image: "/images/sisig-rice-bowl.jpg",
         soldOut: true,
+        stock: 0,
       },
     ],
   },
@@ -52,6 +56,7 @@ export const stallsData = [
     closed: true,
     closedMessage: "Closed",
     hours: "7:30 AM – 6:00 PM",
+    closingTime: "6 PM",
     menu: [
       {
         id: "ke-1",
@@ -61,6 +66,7 @@ export const stallsData = [
         price: 95,
         image: "/images/bacsilog.jpg",
         soldOut: false,
+        stock: 10,
       },
       {
         id: "ke-2",
@@ -70,6 +76,7 @@ export const stallsData = [
         price: 100,
         image: "/images/chicksilog.jpg",
         soldOut: false,
+        stock: 10,
       },
       {
         id: "ke-3",
@@ -79,6 +86,7 @@ export const stallsData = [
         price: 120,
         image: "/images/adobo-rice-bowl.jpg",
         soldOut: true,
+        stock: 0,
       },
     ],
   },
@@ -94,6 +102,7 @@ export const stallsData = [
     closed: true,
     closedMessage: "Closed",
     hours: "8:00 AM – 4:00 PM",
+    closingTime: "4 PM",
     menu: [
       {
         id: "mc-1",
@@ -104,6 +113,7 @@ export const stallsData = [
         price: 165,
         image: "/images/minuteburger.jpg",
         soldOut: false,
+        stock: 10,
       },
       {
         id: "mc-2",
@@ -113,6 +123,7 @@ export const stallsData = [
         price: 115,
         image: "/images/chicksilog.jpg",
         soldOut: false,
+        stock: 10,
       },
     ],
   },
@@ -128,6 +139,7 @@ export const stallsData = [
     closed: true,
     closedMessage: "Closed",
     hours: "8:00 AM – 4:00 PM",
+    closingTime: "4 PM",
     menu: [
       {
         id: "jb-1",
@@ -137,6 +149,7 @@ export const stallsData = [
         price: 110,
         image: "/images/chicksilog.jpg",
         soldOut: false,
+        stock: 10,
       },
       {
         id: "jb-2",
@@ -146,6 +159,7 @@ export const stallsData = [
         price: 45,
         image: "/images/minuteburger.jpg",
         soldOut: false,
+        stock: 10,
       },
     ],
   },
@@ -162,6 +176,7 @@ export const stallsData = [
     closed: true,
     closedMessage: "Closed",
     hours: "8:00 AM – 4:00 PM",
+    closingTime: "4 PM",
     menu: [
       {
         id: "mb-1",
@@ -171,6 +186,7 @@ export const stallsData = [
         price: 75,
         image: "/images/minuteburger.jpg",
         soldOut: false,
+        stock: 10,
       },
       {
         id: "mb-2",
@@ -180,6 +196,7 @@ export const stallsData = [
         price: 55,
         image: "/images/minuteburger.jpg",
         soldOut: false,
+        stock: 10,
       },
       {
         id: "mb-3",
@@ -189,6 +206,7 @@ export const stallsData = [
         price: 70,
         image: "/images/porksilog.jpg",
         soldOut: false,
+        stock: 10,
       },
     ],
   },
@@ -205,6 +223,7 @@ export const stallsData = [
     closed: true,
     closedMessage: "Closed",
     hours: "8:00 AM – 4:00 PM",
+    closingTime: "4 PM",
     menu: [
       {
         id: "gr-1",
@@ -215,6 +234,7 @@ export const stallsData = [
         price: 250,
         image: "/images/minuteburger.jpg",
         soldOut: false,
+        stock: 10,
       },
       {
         id: "gr-2",
@@ -224,6 +244,7 @@ export const stallsData = [
         price: 270,
         image: "/images/minuteburger.jpg",
         soldOut: false,
+        stock: 10,
       },
       {
         id: "gr-3",
@@ -233,6 +254,7 @@ export const stallsData = [
         price: 230,
         image: "/images/minuteburger.jpg",
         soldOut: false,
+        stock: 10,
       },
     ],
   },
@@ -246,10 +268,11 @@ export const seventhFloorStalls = [
     logo: "/images/kxlogo.jpg",
     status: "FAST",
     waitTime: "<5 mins",
-    popular: "Popular items: Bacsilog, Chicksilog, Bibimbap",
-    soldOutText: "1 Item Sold Out",
+    popular: "Popular items: Bacsilog, Chicksilog, Adobo",
+    soldOutText: "2 Items Sold Out",
     closed: false,
     hours: "8:00 AM – 5:00 PM",
+    closingTime: "5 PM",
     menu: [
       {
         id: "ke7-1",
@@ -259,6 +282,7 @@ export const seventhFloorStalls = [
         price: 95,
         image: "/images/bacsilog.jpg",
         soldOut: false,
+        stock: 10,
       },
       {
         id: "ke7-2",
@@ -267,16 +291,18 @@ export const seventhFloorStalls = [
         description: "Crispy chicken paired with garlic rice and egg.",
         price: 100,
         image: "/images/chicksilog.jpg",
-        soldOut: false,
+        soldOut: true,
+        stock: 0,
       },
       {
         id: "ke7-3",
-        name: "Bibimbap",
+        name: " Adobo Rice Bowl",
         section: "Rice Meals",
         description: "Rice bowl topped with savory sides and sauce.",
         price: 120,
         image: "/images/adobo-rice-bowl.jpg",
         soldOut: true,
+        stock: 0,
       },
     ],
   },
@@ -293,6 +319,7 @@ export const seventhFloorStalls = [
     closed: true,
     closedMessage: "Closed",
     hours: "8:00 AM – 4:00 PM",
+    closingTime: "4 PM",
     menu: [
       {
         id: "gr7-1",
@@ -303,6 +330,7 @@ export const seventhFloorStalls = [
         price: 250,
         image: "/images/minuteburger.jpg",
         soldOut: false,
+        stock: 10,
       },
     ],
   },
@@ -319,6 +347,7 @@ export const seventhFloorStalls = [
     closed: true,
     closedMessage: "Closed",
     hours: "8:00 AM – 4:00 PM",
+    closingTime: "4 PM",
     menu: [
       {
         id: "mb7-1",
@@ -328,6 +357,7 @@ export const seventhFloorStalls = [
         price: 75,
         image: "/images/minuteburger.jpg",
         soldOut: false,
+        stock: 10,
       },
     ],
   },
@@ -343,6 +373,7 @@ export const seventhFloorStalls = [
     closed: true,
     closedMessage: "Closed",
     hours: "8:00 AM – 4:00 PM",
+    closingTime: "4 PM",
     menu: [
       {
         id: "jb7-1",
@@ -352,6 +383,7 @@ export const seventhFloorStalls = [
         price: 110,
         image: "/images/chicksilog.jpg",
         soldOut: false,
+        stock: 10,
       },
     ],
   },
@@ -367,6 +399,7 @@ export const seventhFloorStalls = [
     closed: true,
     closedMessage: "Closed",
     hours: "8:00 AM – 4:00 PM",
+    closingTime: "4 PM",
     menu: [
       {
         id: "mc7-1",
@@ -377,6 +410,7 @@ export const seventhFloorStalls = [
         price: 165,
         image: "/images/minuteburger.jpg",
         soldOut: false,
+        stock: 10,
       },
     ],
   },
@@ -392,6 +426,7 @@ export const seventhFloorStalls = [
     closed: true,
     closedMessage: "Closed",
     hours: "8:00 AM – 5:00 PM",
+    closingTime: "5 PM",
     menu: [
       {
         id: "lk7-1",
@@ -401,6 +436,7 @@ export const seventhFloorStalls = [
         price: 95,
         image: "/images/bacsilog.jpg",
         soldOut: false,
+        stock: 10,
       },
       {
         id: "lk7-2",
@@ -410,6 +446,7 @@ export const seventhFloorStalls = [
         price: 100,
         image: "/images/chicksilog.jpg",
         soldOut: false,
+        stock: 10,
       },
       {
         id: "lk7-3",
@@ -419,6 +456,7 @@ export const seventhFloorStalls = [
         price: 110,
         image: "/images/sisig-rice-bowl.jpg",
         soldOut: true,
+        stock: 0,
       },
     ],
   },

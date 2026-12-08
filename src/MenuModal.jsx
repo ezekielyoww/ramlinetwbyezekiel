@@ -1,18 +1,13 @@
 import { useEffect, useState } from "react";
 
-function getClosingTime(hours) {
-  const closingTime = hours?.split(/\s*[–-]\s*/).at(-1);
-  return closingTime?.replace(/^0(?=\d)/, "").replace(/:00(?=\s)/, "") ?? "";
-}
-
 const statusStyles = {
   FAST: "bg-emerald-50 text-emerald-700",
   MODERATE: "bg-amber-50 text-amber-700",
   BUSY: "bg-rose-50 text-rose-700",
 };
 
-export default function MenuModal({ stall, onClose }) {
-  const [quantities, setQuantities] = useState({});
+export default function MenuModal({ stall, onClose, cart, onQuantityChange }) {
+  const [showCart, setShowCart] = useState(false);
   const menuItems = stall.menu ?? [];
 
   useEffect(() => {
@@ -30,14 +25,16 @@ export default function MenuModal({ stall, onClose }) {
     };
   }, [onClose]);
 
-  const changeQuantity = (itemId, amount) => {
-    setQuantities((current) => {
-      const nextQuantity = Math.max(0, (current[itemId] ?? 0) + amount);
-      return { ...current, [itemId]: nextQuantity };
-    });
-  };
-
-  const closingTime = getClosingTime(stall.hours);
+  const closingTime = stall.closingTime;
+  const cartItems = Object.values(cart);
+  const cartItemCount = cartItems.reduce(
+    (total, entry) => total + entry.quantity,
+    0
+  );
+  const subtotal = cartItems.reduce(
+    (total, entry) => total + entry.item.price * entry.quantity,
+    0
+  );
   const statusStyle =
     statusStyles[stall.status] ?? "bg-gray-100 text-gray-700";
 
@@ -104,14 +101,46 @@ export default function MenuModal({ stall, onClose }) {
         </header>
 
         <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-6 pt-4">
-          {menuItems.length === 0 ? (
+          {showCart ? (
+            <div className="space-y-3">
+              <div className="mb-4 flex items-center justify-between">
+                <h3 className="text-lg font-extrabold text-black">Your Cart</h3>
+                <span className="text-sm font-semibold text-gray-600">
+                  {cartItemCount} {cartItemCount === 1 ? "item" : "items"}
+                </span>
+              </div>
+              {cartItems.map(({ item, quantity, stallName }) => {
+
+                return (
+                  <article
+                    key={item.id}
+                    className="flex items-center justify-between gap-3 rounded-xl bg-white p-4 shadow-sm"
+                  >
+                    <div className="min-w-0">
+                      <h4 className="truncate font-bold text-black">
+                        {item.name}
+                      </h4>
+                      <p className="mt-1 text-xs text-gray-500">{stallName}</p>
+                      <p className="mt-1 text-sm text-gray-600">
+                        {quantity} × ₱{item.price.toFixed(2)}
+                      </p>
+                    </div>
+                    <span className="shrink-0 font-extrabold text-[#004AAD]">
+                      ₱{(quantity * item.price).toFixed(2)}
+                    </span>
+                  </article>
+                );
+              })}
+            </div>
+          ) : menuItems.length === 0 ? (
             <p className="py-6 text-sm text-gray-600">
               No menu items available.
             </p>
           ) : (
             <div className="space-y-3">
               {menuItems.map((item) => {
-                const quantity = quantities[item.id] ?? 0;
+                const quantity = cart[item.id]?.quantity ?? 0;
+                const isSoldOut = item.soldOut || item.stock === 0;
 
                 return (
                   <article
@@ -122,17 +151,17 @@ export default function MenuModal({ stall, onClose }) {
                       src={item.image}
                       alt={item.name}
                       className={`h-24 w-24 shrink-0 rounded-xl object-cover ${
-                        item.soldOut ? "grayscale opacity-40" : ""
+                        isSoldOut ? "grayscale opacity-40" : ""
                       }`}
                     />
                     <div
                       className={`flex min-w-0 flex-1 flex-col self-stretch ${
-                        item.soldOut ? "text-gray-400" : ""
+                        isSoldOut ? "text-gray-400" : ""
                       }`}
                     >
                       <h4
                         className={`text-base font-extrabold leading-tight ${
-                          item.soldOut ? "text-gray-400" : "text-black"
+                          isSoldOut ? "text-gray-400" : "text-black"
                         }`}
                       >
                         {item.name}
@@ -143,44 +172,49 @@ export default function MenuModal({ stall, onClose }) {
                       <div className="mt-auto flex items-center justify-between gap-2 pt-2">
                         <span
                           className={`text-base font-extrabold ${
-                            item.soldOut ? "text-blue-300" : "text-[#004AAD]"
+                            isSoldOut ? "text-blue-300" : "text-[#004AAD]"
                           }`}
                         >
                           ₱{item.price}
                         </span>
-                        {item.soldOut ? (
+                        {isSoldOut ? (
                           <span className="shrink-0 rounded-xl bg-rose-100 px-2.5 py-2 text-xs font-extrabold uppercase text-rose-700">
                             Sold Out
                           </span>
                         ) : quantity === 0 ? (
                           <button
                             type="button"
-                            onClick={() => changeQuantity(item.id, 1)}
+                            onClick={() => onQuantityChange(item, 1, stall.name)}
                             className="shrink-0 rounded-full bg-[#FFBD00] px-5 py-2 text-sm font-extrabold text-[#004AAD] transition hover:bg-[#F3AE00]"
                           >
                             Add
                           </button>
                         ) : (
-                          <div className="flex shrink-0 items-center gap-2">
+                          <div className="flex h-9 shrink-0 items-center gap-1 rounded-full bg-[#EEF2FA] px-1">
                             <button
                               type="button"
-                              onClick={() => changeQuantity(item.id, -1)}
+                              onClick={() =>
+                                onQuantityChange(item, -1, stall.name)
+                              }
                               aria-label={`Remove one ${item.name}`}
-                              className="h-8 w-8 rounded-full bg-gray-100 font-bold text-gray-800"
+                              className="flex h-7 w-7 items-center justify-center rounded-full bg-[#1E4F99] text-xl font-bold text-white transition hover:bg-[#173F7B]"
                             >
                               −
                             </button>
                             <span
                               aria-live="polite"
-                              className="min-w-4 text-center text-sm font-bold"
+                              className="min-w-4 text-center text-base font-extrabold text-[#004AAD]"
                             >
                               {quantity}
                             </span>
                             <button
                               type="button"
-                              onClick={() => changeQuantity(item.id, 1)}
+                              disabled={quantity >= item.stock}
+                              onClick={() =>
+                                onQuantityChange(item, 1, stall.name)
+                              }
                               aria-label={`Add one ${item.name}`}
-                              className="h-8 w-8 rounded-full bg-[#FFBD00] font-bold text-[#004AAD]"
+                              className="flex h-7 w-7 items-center justify-center rounded-full bg-[#1E4F99] text-xl font-bold text-white transition hover:bg-[#173F7B] disabled:cursor-not-allowed disabled:opacity-40"
                             >
                               +
                             </button>
@@ -194,6 +228,29 @@ export default function MenuModal({ stall, onClose }) {
             </div>
           )}
         </div>
+
+        {cartItemCount > 0 && (
+          <div className="mx-3 mb-3 flex shrink-0 items-center justify-between gap-3 rounded-2xl bg-[#1E4F99] px-4 py-3 text-white shadow-lg">
+            <div className="flex min-w-0 items-center gap-3">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#FFBD00] text-lg font-extrabold text-[#004AAD]">
+                {cartItemCount}
+              </span>
+              <div className="min-w-0">
+                <p className="text-sm text-white/80">Subtotal</p>
+                <p className="text-xl font-extrabold leading-tight">
+                  ₱{subtotal.toFixed(2)}
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowCart((current) => !current)}
+              className="shrink-0 rounded-xl bg-[#FFBD00] px-4 py-3 text-sm font-extrabold text-[#004AAD] transition hover:bg-[#F3AE00] sm:px-5 sm:text-base"
+            >
+              {showCart ? "Back to Menu" : "View Cart"}
+            </button>
+          </div>
+        )}
       </section>
     </div>
   );
