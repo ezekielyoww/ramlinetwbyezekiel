@@ -206,17 +206,11 @@ export default function App() {
               <input
                 type="text"
                 id="search"
-                className="block w-full rounded-xl border border-gray-300 bg-white p-3 ps-10 pe-16 text-sm text-gray-900 shadow-sm placeholder:text-gray-500 focus:border-[#004AAD] focus:outline-none focus:ring-2 focus:ring-[#004AAD]/20"
+                className="block w-full rounded-xl border border-gray-300 bg-white p-3 ps-10 pe-3 text-sm text-gray-900 shadow-sm placeholder:text-gray-500 focus:border-[#004AAD] focus:outline-none focus:ring-2 focus:ring-[#004AAD]/20"
                 placeholder="Search"
                 value={searchQuery}
                 onChange={(event) => setSearchQuery(event.target.value)}
               />
-              <button
-                type="submit"
-                className="absolute end-1.5 bottom-1.5 rounded border border-transparent bg-brand px-3 py-1.5 text-xs font-medium leading-5 text-white shadow-xs hover:bg-brand-strong focus:outline-none focus:ring-4 focus:ring-brand-medium"
-              >
-                Search
-              </button>
             </div>
           </form>
           {(cartItemCount > 0 ||
